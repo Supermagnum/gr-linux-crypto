@@ -38,7 +38,8 @@ class TestRFC7027Compliance:
     """Test compliance with RFC 7027 (OpenPGP with Brainpool curves)."""
 
     @pytest.fixture(scope="class")
-    def rfc7027_vectors(self):
+    @classmethod
+    def rfc7027_vectors(cls):
         """Load RFC 7027 test vectors."""
         vectors_file = TEST_VECTORS_DIR / "rfc7027_test_vectors.json"
         if vectors_file.exists():
@@ -120,7 +121,8 @@ class TestRFC6954Compliance:
     """Test compliance with RFC 6954 (IKEv2 with Brainpool curves)."""
 
     @pytest.fixture(scope="class")
-    def rfc6954_vectors(self):
+    @classmethod
+    def rfc6954_vectors(cls):
         """Load RFC 6954 test vectors."""
         vectors_file = TEST_VECTORS_DIR / "rfc6954_test_vectors.json"
         if vectors_file.exists():
@@ -217,7 +219,8 @@ class TestRFC8734Compliance:
     """Test compliance with RFC 8734 (TLS 1.3 with Brainpool curves)."""
 
     @pytest.fixture(scope="class")
-    def rfc8734_vectors(self):
+    @classmethod
+    def rfc8734_vectors(cls):
         """Load RFC 8734 test vectors."""
         vectors_file = TEST_VECTORS_DIR / "rfc8734_test_vectors.json"
         if vectors_file.exists():

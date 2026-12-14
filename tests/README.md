@@ -2,7 +2,7 @@
 
 Python tests for `gr_linux_crypto` helpers, GNU Radio Python bindings (when installed), and cryptographic behaviour. C++ blocks (Brainpool ECIES, libsodium KEM PDU, kernel keyring) are exercised indirectly via Python helpers or require a built `linux_crypto` module and GNU Radio on the system.
 
-**Last full run (reference):** 506 passed, 47 skipped, 553 collected (`pytest tests/` on Linux, Python 3.12).
+**Last full run (reference):** 532 passed, 47 skipped, 579 collected (`pytest tests/` on Linux, Python 3.13).
 
 ## Prerequisites
 

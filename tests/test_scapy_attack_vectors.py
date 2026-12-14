@@ -11,7 +11,11 @@ from __future__ import annotations
 
 import random
 
-from scapy.all import ARP, BOOTP, DHCP, DNS, DNSQR, IP, TCP, UDP, Ether
+import pytest
+
+pytest.importorskip("scapy.all")
+
+from scapy.all import ARP, BOOTP, DHCP, DNS, DNSQR, IP, TCP, UDP, Ether  # noqa: E402
 
 
 def create_arp_spoof_packet(
@@ -103,7 +107,8 @@ def test_dns_amplification_packet_query():
     pkt = create_dns_amplification_packet("203.0.113.10", "8.8.8.8")
     assert pkt.haslayer(DNS)
     dns = pkt[DNS]
-    field = dns.qd.get_field("qtype")
-    assert field.i2repr(dns.qd, dns.qd.qtype) in {"ANY", "ALL"}
+    question = dns.qd[0]
+    field = question.get_field("qtype")
+    assert field.i2repr(question, question.qtype) in {"ANY", "ALL"}
     assert dns.rd == 1
     assert bytes(pkt)
