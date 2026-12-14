@@ -1042,10 +1042,10 @@ def test_auth_tag_constant_time(verify_func):
 - Results indicate low/no timing side-channels in tested functions
 
 **Test Files:**
-- `tests/dudect/dut_linux_crypto_auth.c` - Tag comparison test
-- `tests/dudect/dut_linux_crypto_encrypt.c` - Encryption timing test
-- Full results: `tests/dudect/dudect_auth_results.txt`, `dudect_encrypt_results.txt`
-- Documentation: `tests/dudect/README_GR_LINUX_CRYPTO.md`
+- `tests/dudect_harness/dut_linux_crypto_auth.c` - Tag comparison test
+- `tests/dudect_harness/dut_linux_crypto_encrypt.c` - Encryption timing test
+- Full results: written to `tests/dudect_harness/dudect_*_results.txt` when run (not tracked)
+- Documentation: `tests/dudect_harness/README.md`
 
 **Current Status:**
 - dudect testing completed (authentication tag comparison)

@@ -97,7 +97,8 @@ pytest tests/ --cov=python --cov-report=html
 
 - `integration_test_multi_recipient.py`, `validate_multi_recipient.py` — manual/integration scripts
 - `cbmc/` — CBMC harnesses for kernel AES (see `cbmc/README.md`)
-- `dudect/` — side-channel analysis examples (submodule; see `dudect/README.md`)
+- `dudect/` — upstream dudect library (submodule; see `dudect/README.md`)
+- `dudect_harness/` — gr-linux-crypto timing tests built against `dudect/` (see `dudect_harness/README.md`)
 - **C++ libsodium PDU blocks** (`kem_encrypt`, `kem_decrypt`, `kem_generate_keypair`, `hash_sha3`) — built when `SODIUM_FOUND`; no dedicated Python unit tests yet; validate via GRC/message-port flowgraphs after install
 
 ## Ephemeral key tests (`test_ephemeral_key_store.py`)
