@@ -1743,7 +1743,7 @@ See `examples/brainpool_example.py` for basic operations and `docs/examples.md` 
 - **Linux kernel with keyring support** (kernel modules)
 - **keyutils library** (libkeyutils1)
 - **libkeyutils-dev** (development package for keyutils)
-- **Python 3.6+** with pip
+- **Python 3.10+** with pip
 - **CMake 3.16+**
 - **C++17 compatible compiler** (GCC 7+ or Clang 5+)
 
@@ -1751,12 +1751,15 @@ See `examples/brainpool_example.py` for basic operations and `docs/examples.md` 
 
 Install from `requirements.txt` inside a **virtual environment** (do not install into the system Python):
 
-- **cryptography>=3.4.8** (for Python crypto helpers)
-- **numpy>=1.20.0** (for numerical operations)
-- **gnuradio>=3.10.12.0** (Python bindings, tested with 3.10.12.0)
+- **cryptography>=46.0.0** (for Python crypto helpers; verified with 51.0.1)
+- **numpy>=2.0.0** (for numerical operations; verified with 2.5.5)
+- **pytest>=8.0.0** / **psutil>=6.0.0** (test and resource helpers)
+- **gnuradio>=3.10.12.0** (Python bindings via apt; tested with 3.10.12.0+)
 
 ### Optional
 - **pyzmq** (ZMQ callsign key store server and client; `pip install pyzmq` in your venv)
+- **blake3** (Galdralag CESS Mode A `K_outer`; `pip install blake3`)
+- **qrcode[pil]** / **lxml** (QR key cards; `pip install 'qrcode[pil]' lxml`)
 - **gr-openssl** (for OpenSSL integration)
   - GitHub: https://github.com/Supermagnum/gr-openssl
 - **gr-nacl** (for modern crypto integration)
@@ -2312,7 +2315,7 @@ If you want to inspect specific behavior in code, start with these files and fun
 
 **Comprehensive Security Testing Completed:**
 
-**Unit Tests (latest run):** 506 passed, 47 skipped, 0 failed (553 collected). Includes ephemeral offer / `revoke_offer` tests (`test_ephemeral_key_store.py`) and Galdralag KDF tests. Run from a venv: see [tests/README.md](tests/README.md); historical detail in [TEST_RESULTS.md](tests/TEST_RESULTS.md).
+**Unit Tests (latest run):** 532 passed, 47 skipped, 0 failed (579 collected). Includes ephemeral offer / `revoke_offer` tests (`test_ephemeral_key_store.py`) and Galdralag KDF tests. Run from a venv: see [tests/README.md](tests/README.md); historical detail in [TEST_RESULTS.md](tests/TEST_RESULTS.md).
 
 **Coverage Testing (LibFuzzer):**
 - **805+ million test executions** exploring code paths
