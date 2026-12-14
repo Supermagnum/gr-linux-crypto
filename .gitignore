@@ -54,4 +54,9 @@ CMakeCache.txt
 CMakeFiles/
 cmake_install.cmake
 Makefile
+!tests/dudect_harness/Makefile
+
+# dudect harness build and run outputs
+tests/dudect_harness/dudect_linux_crypto_*
+tests/dudect_harness/dudect_*_results.txt
 
