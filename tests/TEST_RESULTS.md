@@ -1,9 +1,9 @@
 # gr-linux-crypto Test Results
 
-**Test Date:** 2026-06-03  
-**Last Test Run:** 506 passed, 47 skipped, 0 failed (553 collected)  
-**Test Environment:** Linux x86_64, Python 3.12.3, OpenSSL 3.0.x, libsodium 1.0.22 (`/usr/local`) when Sodium blocks enabled  
-**Test Framework:** pytest 7.4.4  
+**Test Date:** 2026-12-14  
+**Last Test Run:** 532 passed, 47 skipped, 0 failed (579 collected)  
+**Test Environment:** Linux x86_64, Python 3.13.13, OpenSSL 3.6.5, libsodium 1.0.22 (`/usr/local`) when Sodium blocks enabled; cryptography 51.0.1, numpy 2.5.5, psutil 7.2.2  
+**Test Framework:** pytest 9.2.0  
 **Install:** project venv + `pip3 install -r requirements.txt` (see `tests/README.md`)
 
 ## Table of Contents
@@ -46,14 +46,14 @@
 11. [Executive Summary](#executive-summary)
 
 **Summary:**
-- **Functional Tests:** 506 passed / 553 collected (47 skipped, 0 failed in last full run)
+- **Functional Tests:** 532 passed / 579 collected (47 skipped, 0 failed in last full run)
 - **Cross-Validation:** Compatible with OpenSSL, Python cryptography
 - **OpenSSL CLI Integration:** Fixed and working (temporary file approach for OpenSSL 3.0+)
 - **BSI TR-03111 Compliance:** 20 tests passed (all compliance requirements validated)
 - **ECTester Compatibility:** 24 tests passed, 1 skipped (implementation validation complete)
-- **RFC Compliance:** 15 tests passed (RFC 7027/6954/8734 protocol compliance, test vectors programmatically generated)
+- **RFC Compliance:** 15 tests passed (RFC 7027/6954/8734 protocol compliance)
 - **ECGDSA Framework:** 12 tests passed (implementation framework ready, requires specialized library)
-- **Performance:** Mean latency 8.7-11.5μs (target: <100μs) - **PASS**
+- **Performance:** Mean latency target <100μs - **PASS** (20 passed, 1 skipped)
 - **Fuzzing:** 0 crashes in 805+ million executions (LibFuzzer)
 - **Integration:** GNU Radio blocks functional
 - **Nitrokey:** Framework supports all models
@@ -62,7 +62,7 @@
 
 **Key Test Results:**
 - Core encryption/decryption: All passed (248 tests)
-- Performance benchmarks: All passed (19 tests)
+- Performance benchmarks: All passed (20 tests)
 - Scapy attack vector crafting: 4 tests passed (ARP spoofing, DHCP starvation, SYN flood, DNS amplification packet generation validated without transmitting traffic)
 - Brainpool ECC ECDH: All passed (6 tests including Wycheproof)
 - Brainpool ECC ECDSA: All passed (3 tests including Wycheproof - fixed)
@@ -73,11 +73,13 @@
 - **SBOM (Component 3):** test_sbom.py verifies CycloneDX 1.6 and SPDX 2.3 files when built with GR_LINUX_CRYPTO_SBOM=ON; verify_sbom.py validates structure and required fields
 - **Key zeroization (Component 4):** test_zeroization.py verifies secure_zero() clears bytearray; C++ SecureBuffer and secure_clear() used for key material; docs/key_lifecycle.md documents key lifecycle per block
 - **Algorithm boundary (Component 5):** test_algorithm_boundary.py verifies check_algorithm_compliance/require_bsi_approved; all BSI TR-02102 approved algorithms accepted; MD5, SHA-1, NIST P-256, RC4, DES rejected with correct exception and BSI reference; pinned approved list matches BSI TR-02102
-- Side-channel analysis: Framework ready (conceptual tests)
+- Side-channel analysis: 9 passed (conceptual tests; C-level dudect in `tests/dudect_harness/`)
 - Memory/CPU monitoring: All passed
 - Hardware acceleration: Detected (AES-NI, kernel crypto API)
 - **Ephemeral key exchange:** `test_ephemeral_key_store.py` — 20 passed, 1 skipped (`RUN_KEYRING_SLOW_TESTS` for slow keyctl timeout); covers `revoke_offer`, `epk_generate.py expire`, audit `manual_revoke`
-- **Galdralag session KDF:** `test_galdralag_session_kdf.py` — passed (optional `blake3` / CESS tests skipped without `pip install blake3` in venv)
+- **Galdralag session KDF:** `test_galdralag_session_kdf.py` — 13 passed, 4 skipped (optional CESS paths without extra deps)
+- **ZMQ key store:** `test_zmq_key_store.py` — 16 passed
+- **Callsign verifier:** `test_callsign_verifier.py` — 8 passed
 
 **Underlying Libraries:**
 - Uses certified cryptographic libraries (OpenSSL, Python cryptography)
@@ -99,31 +101,34 @@
 ## Test Coverage Summary
 
 ### Functional Tests
-- **Total Tests:** 553 collected (NIST, RFC8439, BSI TR-03111, ECTester, RFC compliance, ECGDSA, Scapy, multi-recipient ECIES, ephemeral offers, Galdralag KDF, FIPS, zeroization, SBOM, algorithm boundary, Shamir/HPKE/Nitrokey, and related modules)
-- **Passed:** 506
-- **Skipped:** 47 (optional features, external dependencies, `slow` keyring test, missing `blake3`, Nitrokey hardware, etc.)
+- **Total Tests:** 579 collected (NIST, RFC8439, BSI TR-03111, ECTester, RFC compliance, ECGDSA, Scapy, multi-recipient ECIES, ephemeral offers, Galdralag KDF, ZMQ key store, callsign verifier, FIPS, zeroization, SBOM, algorithm boundary, Shamir/HPKE/Nitrokey, and related modules)
+- **Passed:** 532
+- **Skipped:** 47 (optional features, external dependencies, `slow` keyring test, optional CESS paths, Nitrokey hardware, SBOM artifacts when not built, etc.)
 - **Failed:** 0 in last full run (`pytest tests/`). Earlier runs may show 1 failure for `test_auth_tag_constant_time_comparison` (environment-sensitive; see Known Limitations)
 
-**Detailed Breakdown:**
+**Detailed Breakdown (2026-12-14):**
 - `test_linux_crypto.py`: 248 passed, 24 skipped (100% core functionality)
   - Skipped: Parametrized test filtering (each algorithm has dedicated test function)
   - OpenSSL CLI cross-validation: 202 passed (all OpenSSL CLI integration tests working)
-- `test_performance.py`: 19 passed, 1 skipped (all performance benchmarks passed)
-- `test_scapy_attack_vectors.py`: 4 passed (Scapy attack-vector packet crafting helpers validate ARP spoofing, DHCP starvation, SYN flood, DNS amplification packets without sending traffic)
+- `test_performance.py`: 20 passed, 1 skipped (all performance benchmarks passed)
+- `test_scapy_attack_vectors.py`: 4 passed (Scapy attack-vector packet crafting; skips collection when `scapy` is not installed)
 - `test_brainpool_comprehensive.py`: 16 passed, 1 skipped (core Brainpool ECDH and ECDSA working, OpenSSL CLI interop fixed)
-- `test_side_channel.py`: 6 passed (side-channel framework complete; constant-time comparison test can be environment-sensitive).
-- `test_m17_integration.py`: 18 passed, 1 skipped (M17 framework complete, frame parsing fixed)
-- `test_brainpool_all_sources.py`: 5 passed, 2 skipped (Wycheproof ECDH comprehensive test now passes, OpenSSL CLI compatibility fixed)
+- `test_side_channel.py`: 9 passed (side-channel framework complete; constant-time comparison test can be environment-sensitive)
+- `test_m17_integration.py`: 20 passed, 1 skipped (M17 framework complete, frame parsing fixed)
+- `test_brainpool_all_sources.py`: 5 passed, 3 skipped (Wycheproof ECDH comprehensive test now passes, OpenSSL CLI compatibility fixed)
 - `test_nist_vectors.py`: 4 passed (all NIST and RFC8439 test vectors passing with full AAD support)
 - `test_bsi_tr03111.py`: 20 passed (BSI TR-03111 compliance validation complete)
 - `test_ectester.py`: 24 passed, 1 skipped (ECTester compatibility validation complete)
-- `test_rfc_compliance.py`: 12 passed, 3 skipped (RFC 7027/6954/8734 compliance tests)
+- `test_rfc_compliance.py`: 15 passed (RFC 7027/6954/8734 compliance tests; class-scoped fixtures updated for pytest 9.2+)
 - `test_ecgdsa.py`: 12 passed (ECGDSA framework tests - implementation framework ready)
 - `test_multi_recipient_ecies.py`: 33 passed (Multi-recipient ECIES; recipient counts 1-25; ChaCha20-Poly1305; callsign group isolation; Brainpool ECKA-EG; sender encrypt_and_sign/verify_and_decrypt; TestKeyStoreFileScenarios: empty file, file with only callsigns, file with callsigns+groups, file with groups only)
 - `test_algorithm_boundary.py`: 16 passed, 1 skipped (BSI TR-02102 algorithm boundary; approved algorithms accepted; MD5, SHA-1, NIST P-256, RC4, DES rejected with correct exception)
 - `test_ephemeral_key_store.py`: 20 passed, 1 skipped (`test_offer_keyring_timeout_removes_key` unless `RUN_KEYRING_SLOW_TESTS=1`); offer validation, derive/consumed, `revoke_offer`, audit `manual_revoke`, `epk_generate.py` CLI exit codes
-- `test_galdralag_session_kdf.py`: passed with skips for optional CESS/blake3 paths
-- `test_sbom.py`, `test_fips.py`, `test_pq_kem.py`, `test_zeroization.py`: optional build components (see Test Infrastructure)
+- `test_galdralag_session_kdf.py`: 13 passed, 4 skipped (optional CESS/blake3 paths)
+- `test_zmq_key_store.py`: 16 passed
+- `test_callsign_verifier.py`: 8 passed
+- `test_shamir_hpke_nitrokey.py`: 15 passed, 1 skipped
+- `test_fips.py`: 6 passed; `test_pq_kem.py`: 2 passed; `test_zeroization.py`: 5 passed; `test_sbom.py`: 1 passed, 9 skipped (optional build components)
 
 **C++ libsodium PDU blocks** (`kem_encrypt`, `kem_decrypt`, `kem_generate_keypair`, `hash_sha3`): built when CMake reports `Sodium support: ON`; not covered by a dedicated pytest module yet. Validate after `make install` via GRC or Python bindings (`linux_crypto.kem_*`, `hash_sha3`).
 
@@ -204,7 +209,7 @@
   - BSI compliance notes: Passed
   - Hash algorithm support: All 3 curves with matching hash algorithms passed
   
-- `test_performance.py`: 19 passed, 1 skipped (all performance benchmarks passed)
+- `test_performance.py`: 20 passed, 1 skipped (all performance benchmarks passed)
   - Latency tests: All passed
   - Throughput tests: All passed
   - Algorithm comparison: All passed
@@ -213,7 +218,7 @@
 
 ### Skipped Tests Explanation
 
-**32 tests skipped** (all intentional, not failures):
+**47 tests skipped** (all intentional, not failures):
 
 - **24 tests** - Parametrized filtering: `test_linux_crypto.py` uses parametrization across algorithms. Each test function only validates its specific algorithm, skipping others (e.g., `test_aes_128_round_trip` skips when `algorithm='aes-256'`). This avoids redundant testing.
 
@@ -1333,7 +1338,7 @@ The gr-linux-crypto module demonstrates:
 3. **Solid Implementation:**
    - Cross-implementation compatibility verified (OpenSSL, Python cryptography)
    - Memory safety confirmed (fuzzing + performance tests)
-   - Comprehensive test coverage (506 passed, 47 skipped, 0 failed in last full run)
+   - Comprehensive test coverage (532 passed, 47 skipped, 0 failed in last full run)
    - Well-documented codebase
 
 4. **Appropriate Use Cases (High Confidence):**
@@ -1374,9 +1379,9 @@ The gr-linux-crypto module demonstrates:
 
 **Test Status:** **READY FOR USE** (Amateur Radio, Experimental, Research)
 
-**Test Results (Latest Run - 2026-06-03):**
-- 506 tests passed, 47 skipped, 0 failed (553 collected)
-- Core functionality: 100% passing (248/248 core crypto tests, 19/19 performance tests)
+**Test Results (Latest Run - 2026-12-14):**
+- 532 tests passed, 47 skipped, 0 failed (579 collected)
+- Core functionality: 100% passing (248/248 core crypto tests, 20/20 performance tests)
 - Multi-recipient ECIES: 100% passing (33/33 tests, all recipient counts 1-25; key store file scenarios: empty, callsigns only, callsigns+groups, groups only)
 - Performance: All benchmarks exceeded (mean latency 8.7-11.5μs, target <100μs)
 - Security: 
@@ -1403,8 +1408,9 @@ The gr-linux-crypto module demonstrates:
 
 ---
 
-*Last Updated: 2026-06-03*  
-*Test Framework: pytest 7.4.4*  
+*Last Updated: 2026-12-14*  
+*Test Framework: pytest 9.2.0 (Python 3.13.13; cryptography 51.0.1, numpy 2.5.5)*  
 *Fuzzing: LibFuzzer (805+ million executions, 374 edges covered)*  
-*Test Execution: 553 collected, 506 passed, 47 skipped, 0 failed (see `tests/README.md` for venv and optional `RUN_KEYRING_SLOW_TESTS`)*
+*Test Execution: 579 collected, 532 passed, 47 skipped, 0 failed (see `tests/README.md` for venv and optional `RUN_KEYRING_SLOW_TESTS`)*  
+*dudect harness: `tests/dudect_harness/` against upstream submodule `tests/dudect` @ dc26965*
 
